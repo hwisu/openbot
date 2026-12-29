@@ -190,6 +190,7 @@ function HiddenServerFolder(props: { servers: HiddenServer[] }) {
 
 interface ServerRailProps extends ServerActionCallbacks {
   servers: ServerSummary[];
+  settingsOnly?: boolean | undefined;
   onSelect: (serverId: string) => void;
   onReorder: (serverIds: string[]) => void;
   onAdd?: (() => void) | undefined;
@@ -474,6 +475,7 @@ function ServerRailButton(
     server: ServerSummary;
     deleteAt: number | null;
     thisComputer: boolean;
+    settingsOnly?: boolean | undefined;
     onSelect: (serverId: string) => void;
     onMove?: (direction: -1 | 1) => void;
   },
@@ -484,6 +486,7 @@ function ServerRailButton(
   const buttonLabel = () =>
     [
       t("server.rail.buttonLabel", { name: props.server.name }),
+      ...(props.settingsOnly ? [t("server.rail.settings")] : []),
       ...(props.thisComputer ? [t("server.rail.thisComputer")] : []),
       ...serverStatusLabels(props.server, t),
       ...planLabels(),
@@ -525,7 +528,10 @@ function ServerRailButton(
             aria-pressed={props.server.active ? "true" : "false"}
             aria-keyshortcuts={props.onMove ? "Shift+F10 Alt+ArrowUp Alt+ArrowDown" : "Shift+F10"}
             data-cuelume-navigate=""
-            onClick={() => props.onSelect(props.server.id)}
+            onClick={() => {
+              if (props.settingsOnly && props.onOpenSettings) props.onOpenSettings(props.server.id, trigger);
+              else props.onSelect(props.server.id);
+            }}
             onContextMenu={(event: MouseEvent & { currentTarget: HTMLButtonElement }) => {
               trigger = event.currentTarget;
             }}

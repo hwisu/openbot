@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "Agen atau folder baru",
   "sidebar.new.menuWithChannel": "Agen, saluran, atau folder baru",
   "sidebar.markAllRead": "Tandai semua sudah dibaca",
+  "sidebar.chooseChat": "Pilih obrolan dari daftar.",
+  "sidebar.allServers": "Semua server",
   "sidebar.filter.button": "Filter obrolan",
   "sidebar.filter.buttonActive": { other: "Filter obrolan, {count} aktif" },
   "sidebar.filter.allChats": "Semua obrolan",

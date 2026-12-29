@@ -41,7 +41,9 @@ import {
 } from "../servers/server-capabilities";
 import { useServerSelection } from "../servers/server-selection";
 import { useServerSettings } from "../servers/server-settings";
+import { useServerSwitch } from "../servers/server-switch";
 import { useServers } from "../servers/servers-context";
+import { WorkspaceServerRail } from "../servers/WorkspaceServerRail";
 import { useSettings } from "../settings/settings-context";
 import { useUpdates } from "../updates/updates-context";
 import { useWhatsNew } from "../updates/whats-new-context";
@@ -58,6 +60,7 @@ import { useWindowPage } from "./window-page-context";
 
 export function WorkspacePageRail(props: { hidden: boolean }) {
   const text = useText();
+  const { inbox } = useServerSwitch();
   const windowPage = useWindowPage();
   const wrapped = useWrapped();
   const { openAppSettings, setSkillsMarketplaceOpen, setPendingPluginSlug, setPendingPluginConnect } = useSettings();
@@ -289,6 +292,8 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
       onSettings={(button) => (updateNotice() ? openAppSettings(button, "updates") : windowPage.openSettings(button))}
       settingsNotice={updateNotice()}
       logo={logo()}
+      serverList={<WorkspaceServerRail />}
+      serverCount={inbox.active() || layout.serverRailVisible() ? serverActions.orderedServers().length : 0}
       server={
         <>
           <Show when={platform.appInfo()}>

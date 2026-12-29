@@ -1,4 +1,4 @@
-import { Badge, Button, badgeVariants, Clock3, Lock, Popover, Spinner } from "@openbot/ui";
+import { Badge, Button, badgeVariants, Clock3, IconButton, Lock, Popover, Spinner, X } from "@openbot/ui";
 import { ProviderModelPicker } from "@openbot/ui/components/ProviderModelPicker";
 import type { AgentProfile } from "@openbot/ui/data";
 import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
@@ -13,6 +13,8 @@ import { modelPickerFit } from "./model-picker-fit";
 
 export interface ConversationHeaderProps {
   agent: AgentProfile | null | undefined;
+  serverBadge?: JSX.Element | undefined;
+  onCloseChat?: (() => void) | undefined;
   title?: JSX.Element | undefined;
   modelPicker: ComponentProps<typeof ProviderModelPicker>;
   pendingModel?: ConversationHeaderPendingModel | undefined;
@@ -184,6 +186,7 @@ export function ConversationHeader(props: ConversationHeaderProps) {
   return (
     <header ref={header} class="window-drag conversation-header">
       <div class="conversation-heading-group">
+        {props.serverBadge}
         <Show when={props.agent} fallback={props.title}>
           {(agent) => (
             <Button
@@ -212,6 +215,17 @@ export function ConversationHeader(props: ConversationHeaderProps) {
               <Lock aria-hidden="true" />
             </span>
           )}
+        </Show>
+        <Show when={props.onCloseChat}>
+          <IconButton
+            class="inbox-tab-close no-drag"
+            variant="ghost"
+            size="icon-xs"
+            label={t("conversation.threads.closeTab")}
+            onClick={() => props.onCloseChat?.()}
+          >
+            <X size={14} aria-hidden="true" />
+          </IconButton>
         </Show>
         {props.threads}
       </div>

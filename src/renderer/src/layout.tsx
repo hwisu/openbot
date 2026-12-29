@@ -94,7 +94,7 @@ function readSidebarChatOrder(): SidebarChatOrder {
 
 const Layout = createSimpleContext({
   name: "Layout",
-  init: () => {
+  init: (props: { dockServers?: boolean }) => {
     const platform = usePlatform();
     const [leftPanelWidth, setLeftPanelWidth] = createSignal(
       readPanelWidth(LEFT_PANEL_STORAGE_KEY, LEFT_PANEL_DEFAULT, LEFT_PANEL_MIN, LEFT_PANEL_MAX),
@@ -132,12 +132,15 @@ const Layout = createSimpleContext({
       () => platform.appInfo() !== null && !platform.secondaryWindow && serverView() === "rail",
     );
 
+    const separateServerRail = () => !props.dockServers && serverRailVisible();
+    const frameView = () => (props.dockServers ? "menu" : serverView());
+
     function updateResponsiveSidebar(): void {
-      setLeftPanelAutoCompact(shouldAutoCompactSidebar(platform.appInfo()?.platform, leftPanelWidth(), serverView()));
+      setLeftPanelAutoCompact(shouldAutoCompactSidebar(platform.appInfo()?.platform, leftPanelWidth(), frameView()));
     }
 
     createEffect(
-      () => ({ osPlatform: platform.appInfo()?.platform, panelWidth: leftPanelWidth(), view: serverView() }),
+      () => ({ osPlatform: platform.appInfo()?.platform, panelWidth: leftPanelWidth(), view: frameView() }),
       ({ osPlatform, panelWidth, view }) => {
         setLeftPanelAutoCompact(shouldAutoCompactSidebar(osPlatform, panelWidth, view));
       },
@@ -248,6 +251,7 @@ const Layout = createSimpleContext({
       serverView,
       setServerView,
       serverRailVisible,
+      separateServerRail,
       sidebarChatOrder,
       setSidebarChatOrder,
       railPinned,

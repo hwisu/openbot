@@ -42,6 +42,7 @@ import type { MachineAlertEvent } from "@openbot/contracts/team-protocol/machine
 import { NOTIFICATION_RULES_CAPABILITY } from "@openbot/contracts/team-protocol/notification-rules-v1";
 import {
   AGENTS_SYNC_COLLECTION,
+  CHANNELS_SYNC_COLLECTION,
   HIDDEN_AGENTS_SYNC_COLLECTION,
   SIDEBAR_LAYOUT_SYNC_COLLECTION,
   SIDEBAR_PINS_SYNC_COLLECTION,
@@ -166,6 +167,13 @@ const SIDEBAR_LIST_COLLECTIONS: ReadonlySet<string> = new Set([
   SIDEBAR_LAYOUT_SYNC_COLLECTION.name,
   SIDEBAR_PINS_SYNC_COLLECTION.name,
 ]);
+// Other servers report collection changes via RemoteServerManager. The local host
+// has no sync stream. Invalidate only the list, keeping event bodies server-scoped.
+const localInboxCollections = new Map<AgentEvent["type"], string>([
+  ["channels-changed", CHANNELS_SYNC_COLLECTION.name],
+  ["hidden-agents-changed", HIDDEN_AGENTS_SYNC_COLLECTION.name],
+  ["sidebar-pins-changed", SIDEBAR_PINS_SYNC_COLLECTION.name],
+]);
 const WORKFLOW_NOTICE_LENGTH = 200;
 const CHANNEL_READ_GAP_MS = 250;
 
@@ -248,6 +256,14 @@ export function createRendererForwarders({
     if (serverId === LOCAL_SERVER_ID) getHostAnalytics()?.handleAgentEvent(event);
     const window = getMainWindow();
     if (!window || window.isDestroyed()) return;
+    const name = serverId === LOCAL_SERVER_ID && localInboxCollections.get(event.type);
+    if (name && windowServerId(window) !== serverId) {
+      sendNewestAfterLoad(window, `${serverId}\nsync:${name}`, () => {
+        // A switch back to the local server reloads its lists.
+        if (windowServerId(window) === serverId) return true;
+        return sendToRenderer(window, IPC_ENDPOINTS.agent.syncChanged, { serverId, name });
+      });
+    }
     const scoped = bufferedLive ? { serverId, event, bufferedLive } : { serverId, event };
     const agentId = conversationAgentId(event);
     for (const target of appWindows()) {

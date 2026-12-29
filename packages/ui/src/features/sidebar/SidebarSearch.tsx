@@ -10,20 +10,29 @@ export function SidebarSearch() {
   const { t } = useText();
   return (
     <div class="sidebar-search-wrap">
-      <Button
-        variant="ghost"
-        type="button"
-        class="search-field sidebar-search-trigger"
-        aria-label={t("conversation.globalSearch.title")}
-        aria-haspopup="dialog"
-        aria-hidden={props.compact ? "true" : undefined}
-        tabindex={props.compact ? -1 : 0}
-        onClick={props.onOpenSearch}
+      <Show
+        when={!props.compact && props.searchField}
+        fallback={
+          <>
+            <Button
+              variant="ghost"
+              type="button"
+              class="search-field sidebar-search-trigger"
+              aria-label={t("conversation.globalSearch.title")}
+              aria-haspopup="dialog"
+              aria-hidden={props.compact ? "true" : undefined}
+              tabindex={props.compact ? -1 : 0}
+              onClick={props.onOpenSearch}
+            >
+              <SearchIcon />
+              <span class="sidebar-search-placeholder">{t("common.search")}</span>
+            </Button>
+            <SidebarFilterMenu />
+          </>
+        }
       >
-        <SearchIcon />
-        <span class="sidebar-search-placeholder">{t("common.search")}</span>
-      </Button>
-      <SidebarFilterMenu />
+        {(field) => field()()}
+      </Show>
       <Show when={props.createSupported !== false || props.onCreateChannel || layoutMutable()}>
         <DropdownMenu.Root placement="bottom-end" gutter={4}>
           <DropdownMenu.Trigger

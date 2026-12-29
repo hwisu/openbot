@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "Nieuwe agent of map",
   "sidebar.new.menuWithChannel": "Nieuwe agent, kanaal of map",
   "sidebar.markAllRead": "Alles als gelezen markeren",
+  "sidebar.chooseChat": "Kies een chat in de lijst.",
+  "sidebar.allServers": "Alle servers",
   "sidebar.filter.button": "Chats filteren",
   "sidebar.filter.buttonActive": {
     one: "Chats filteren, {count} ingesteld",

@@ -48,6 +48,7 @@ import {
 import { useAgents } from "../agents/agents-context";
 import { sidebarChannelThreads, waitingChannelThread, withThreadActivity } from "../channels/channel-threads";
 import { useChannels, useChannelThreadTabs } from "../channels/channels-context";
+import { requestChatLink } from "../chat-links/chat-link-requests";
 import { useDesktopChatLinks } from "../chat-links/desktop-chat-links";
 import { useConversation } from "../conversation/conversation-context";
 import { useConversationController } from "../conversation/conversation-controller-context";
@@ -57,7 +58,9 @@ import { useSetup } from "../onboarding/onboarding-context";
 import { useServerActions } from "../servers/server-actions";
 import { serverCanAdminister, serverRoleCanAdminister } from "../servers/server-capabilities";
 import { useServerScope } from "../servers/server-scope";
+import { useServerSelection } from "../servers/server-selection";
 import { useServerSettings } from "../servers/server-settings";
+import { useServerSwitch } from "../servers/server-switch";
 import { serverUpdateBadge, showServerUpdate } from "../servers/server-update-flow";
 import { useServers } from "../servers/servers-context";
 import { useSettings } from "../settings/settings-context";
@@ -66,7 +69,9 @@ import { SidebarUpdateIsland } from "../updates/SidebarUpdateIsland";
 import { useWindowPage } from "../window/window-page-context";
 import { createNeighborAgentShortcuts, createNumberedShortcuts } from "../window/workspace-shortcuts";
 import { useWrapped } from "../wrapped/wrapped-context";
+import { CrossServerSidebar, InboxSearch, InboxSwitch } from "./CrossServerSidebar";
 import { createCardVisibility, createCommunityCardVisibility } from "./community-card";
+import type { ChatRow } from "./cross-server";
 import { DevWorktreeLabel } from "./DevWorktreeLabel";
 import { createOpenRequests, type OpenAnswerDrafts } from "./open-requests";
 import { createSidebarAlertCards, SidebarAlertCards } from "./SidebarAlertCards";
@@ -107,6 +112,8 @@ export function WorkspaceSidebar(props: {
   );
   const { openServerSettings, serverSettingsOpen } = useServerSettings();
   const serverActions = useServerActions();
+  const { inbox, setPendingChannelSelection } = useServerSwitch();
+  const { selectServer } = useServerSelection();
   const { openMobileInstall, setSkillsMarketplaceOpen } = useSettings();
   const {
     agentList,
@@ -375,9 +382,71 @@ export function WorkspaceSidebar(props: {
         }),
   );
 
+  const openAcross = async (row: ChatRow) => {
+    if (row.serverId === activeServerId()) {
+      if (row.kind === "agent") openAgentFromRow(row.id);
+      else openChannel(row.id);
+      return;
+    }
+    try {
+      if (!(await selectServer(row.serverId, true, true, "inbox"))) return;
+      if (row.kind === "agent") requestChatLink({ serverId: row.serverId, agentId: row.id, threadId: null });
+      else setPendingChannelSelection(row.id);
+    } catch {
+      actionToast.error(t("chat.link.openFailed"));
+    }
+  };
+  const crossListReady = () => agentListSettled() && (!channels.supported() || channels.state.listed);
+  const crossList = () => (
+    <CrossServerSidebar
+      inbox={inbox}
+      current={
+        crossListReady()
+          ? {
+              agents: agentList(),
+              channels: visibleChannels(),
+              hidden: userHiddenAgentIds(),
+              pins: pinnedSidebarItems(),
+              states: sidebarAgentStates(),
+              waits: channelWaits(),
+              reads: agentUnreadReplies(),
+            }
+          : null
+      }
+      serverId={activeServerId()}
+      agentId={activeAgentId()}
+      channelId={channels.openChannelId()}
+      changePin={(row) => {
+        const item = { kind: row.kind, id: row.id };
+        const pinned = row.group === "pinned";
+        if (row.serverId === activeServerId() && agentListSettled()) {
+          if (pinned) unpinSidebarItem(item);
+          else pinSidebarItem(item);
+          inbox.retry(row.serverId);
+          return;
+        }
+        void inbox.changePin(row.serverId, item, !pinned)?.catch(() => actionToast.error(t("chat.pins.failed")));
+      }}
+      open={(row) => void openAcross(row)}
+      settings={openServerSettings}
+      popout={(row) =>
+        void appPort()
+          .openChatWindow({ serverId: row.serverId, agentId: row.id })
+          .catch(() => actionToast.error(t("chat.link.openFailed")))
+      }
+    />
+  );
+  const searchField = () => <InboxSearch inbox={inbox} />;
   return (
     <>
       <Sidebar
+        scopeSwitch={
+          <Show when={inbox.available()}>
+            <InboxSwitch inbox={inbox} serverName={activeServer()?.name ?? ""} />
+          </Show>
+        }
+        searchField={inbox.active() ? searchField : undefined}
+        chatList={inbox.active() ? crossList : undefined}
         providerHistoryDeleted={activeServerSupportsCapability(AGENT_DELETE_PROVIDER_HISTORY_CAPABILITY)}
         channels={visibleChannels()}
         deletedChannels={sidebarChannels().filter((channel) => channel.archived)}

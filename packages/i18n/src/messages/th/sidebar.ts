@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "เอเจนต์หรือโฟลเดอร์ใหม่",
   "sidebar.new.menuWithChannel": "เอเจนต์ ช่อง หรือโฟลเดอร์ใหม่",
   "sidebar.markAllRead": "ทำเครื่องหมายว่าอ่านทั้งหมดแล้ว",
+  "sidebar.chooseChat": "เลือกแชทในรายการ",
+  "sidebar.allServers": "เซิร์ฟเวอร์ทั้งหมด",
   "sidebar.filter.button": "กรองแชท",
   "sidebar.filter.buttonActive": { other: "กรองแชท ตั้งไว้ {count} รายการ" },
   "sidebar.filter.allChats": "แชททั้งหมด",

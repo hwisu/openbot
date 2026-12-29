@@ -5,10 +5,12 @@ import { useLayout } from "../../layout";
 import { usePlatform } from "../../platform";
 import { createNumberedShortcuts } from "../window/workspace-shortcuts";
 import { useServerActions } from "./server-actions";
+import { useServerSwitch } from "./server-switch";
 
 export function WorkspaceServerRail() {
   const platform = usePlatform();
   const layout = useLayout();
+  const { inbox } = useServerSwitch();
   const {
     orderedServers,
     reorder,
@@ -33,9 +35,10 @@ export function WorkspaceServerRail() {
   });
 
   return (
-    <Show when={layout.serverRailVisible()}>
+    <Show when={layout.serverRailVisible() || inbox.active()}>
       <ServerRail
         servers={orderedServers()}
+        settingsOnly={inbox.active()}
         onSelect={select}
         onReorder={reorder}
         onAdd={add}

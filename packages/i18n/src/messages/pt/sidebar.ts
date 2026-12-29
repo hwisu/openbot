@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "Novo agente ou pasta",
   "sidebar.new.menuWithChannel": "Novo agente, canal ou pasta",
   "sidebar.markAllRead": "Marcar todos como lidos",
+  "sidebar.chooseChat": "Escolha um chat na lista.",
+  "sidebar.allServers": "Todos os servidores",
   "sidebar.filter.button": "Filtrar conversas",
   "sidebar.filter.buttonActive": {
     one: "Filtrar conversas, {count} ativo",

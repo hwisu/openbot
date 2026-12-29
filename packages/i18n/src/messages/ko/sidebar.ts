@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "새 에이전트 또는 폴더",
   "sidebar.new.menuWithChannel": "새 에이전트, 채널 또는 폴더",
   "sidebar.markAllRead": "모두 읽음으로 표시",
+  "sidebar.chooseChat": "목록에서 채팅을 선택해 주세요.",
+  "sidebar.allServers": "모든 서버",
   "sidebar.filter.button": "채팅 필터",
   "sidebar.filter.buttonActive": { other: "채팅 필터, {count}개 설정됨" },
   "sidebar.filter.allChats": "모든 채팅",

@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "Yeni ajan veya klasör",
   "sidebar.new.menuWithChannel": "Yeni ajan, kanal veya klasör",
   "sidebar.markAllRead": "Tümünü okundu işaretle",
+  "sidebar.chooseChat": "Listeden bir sohbet seçin.",
+  "sidebar.allServers": "Tüm sunucular",
   "sidebar.filter.button": "Sohbetleri filtrele",
   "sidebar.filter.buttonActive": {
     one: "Sohbetleri filtrele, {count} etkin",

@@ -19,7 +19,7 @@ import { AccountUsageWindowList } from "@openbot/ui/features/account/AccountUsag
 import type { AccountUsagePaceChoice, AccountUsageProviderRow } from "@openbot/ui/features/account/account-usage-view";
 import { useText } from "@openbot/ui/text";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { CreditIcon } from "../credits/CreditIcon";
 import { CreditsRailChip, type CreditsRailChipProps } from "../credits/CreditsRailChip";
 import type { CreditsRailMenu } from "../credits/credits-store";
@@ -333,6 +333,8 @@ export interface PageRailProps {
   settingsNotice?: string | undefined;
   help: JSX.Element;
   server?: JSX.Element;
+  serverList?: JSX.Element;
+  serverCount?: number;
   serverResources?: RailServerResourcesData | null | undefined;
   logo?: { variant: AppLogoVariant; href?: string | undefined } | undefined;
 }
@@ -509,6 +511,13 @@ export function PageRail(props: PageRailProps) {
   let pageGroup: HTMLElement | undefined;
   let railEnd: HTMLElement | undefined;
   let endGroup: HTMLElement | undefined;
+  let measureRail: (() => void) | undefined;
+  createEffect(
+    () => props.serverCount,
+    () => {
+      measureRail?.();
+    },
+  );
   onSettled(() => {
     if (!rail || !pageGroup || !railEnd || !endGroup) return;
     const [nav, pagesBox, endBox, end] = [rail, pageGroup, railEnd, endGroup];
@@ -520,11 +529,15 @@ export function PageRail(props: PageRailProps) {
       const endWithoutRings = endBox.offsetHeight - rendered * slot;
       const ringMinimum = rendered > 0 ? slot : 0;
       const pagesWithoutPinned = pagesBox.offsetHeight - shownPinnedPages().length * slot;
+      // Leave room for up to three servers and the Add button before showing extra pinned pages.
+      const count = props.serverCount ?? 0;
+      const serverSpace = count ? (Math.min(3, count) + 1) * slot + 24 : 0;
       const height =
         nav.getBoundingClientRect().bottom -
         Number.parseFloat(getComputedStyle(nav).paddingBlockEnd) -
         pagesBox.getBoundingClientRect().top -
-        RAIL_MIN_FREE;
+        RAIL_MIN_FREE -
+        serverSpace;
       const pinnedRoom = height - pagesWithoutPinned - endWithoutRings - ringMinimum;
       const pinnedFit = Math.max(0, Math.min(pinnedPages().length, Math.floor(pinnedRoom / slot)));
       setPageSlots(pinnedFit === pinnedPages().length ? Number.POSITIVE_INFINITY : pinnedFit);
@@ -537,7 +550,9 @@ export function PageRail(props: PageRailProps) {
       frame = requestAnimationFrame(measure);
     });
     for (const element of [nav, pagesBox, endBox]) observer.observe(element);
+    measureRail = measure;
     return () => {
+      measureRail = undefined;
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
@@ -680,6 +695,7 @@ export function PageRail(props: PageRailProps) {
             onPinChange={props.onPinChange}
           />
         </div>
+        <div class="window-rail-servers">{props.serverList}</div>
         <div
           class="window-rail-end"
           ref={(element) => {

@@ -14,3 +14,20 @@ export type SidebarCardsPort = Pick<SidebarPort, "storage" | "hostAdmin">;
 export function sidebarPort(): SidebarPort {
   return window.openbot;
 }
+
+export type InboxPort = Pick<
+  OpenBotDesktopApi["agent"],
+  | "listAgents"
+  | "listChannels"
+  | "getSidebarPins"
+  | "setSidebarPins"
+  | "listHiddenAgents"
+  | "listConversationReads"
+  | "getRuntimeSnapshot"
+  | "onScopedEvent"
+  | "onSyncChanged"
+>;
+
+export function inboxPort(): InboxPort {
+  return window.openbot.agent;
+}

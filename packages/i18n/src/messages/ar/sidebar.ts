@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "وكيل أو مجلد جديد",
   "sidebar.new.menuWithChannel": "وكيل أو قناة أو مجلد جديد",
   "sidebar.markAllRead": "تعليم الكل كمقروء",
+  "sidebar.chooseChat": "اختر دردشة من القائمة.",
+  "sidebar.allServers": "كل الخوادم",
   "sidebar.filter.button": "تصفية الدردشات",
   "sidebar.filter.buttonActive": {
     zero: "تصفية الدردشات، {count} مفعّل",

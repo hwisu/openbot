@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "Новый агент или папка",
   "sidebar.new.menuWithChannel": "Новый агент, канал или папка",
   "sidebar.markAllRead": "Отметить всё прочитанным",
+  "sidebar.chooseChat": "Выберите чат в списке.",
+  "sidebar.allServers": "Все серверы",
   "sidebar.filter.button": "Фильтр чатов",
   "sidebar.filter.buttonActive": {
     one: "Фильтр чатов, задан {count}",

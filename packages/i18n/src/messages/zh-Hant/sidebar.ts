@@ -16,6 +16,8 @@ export const messages = {
   "sidebar.new.menu": "新建助手或資料夾",
   "sidebar.new.menuWithChannel": "新建助手、頻道或資料夾",
   "sidebar.markAllRead": "一鍵標為已讀",
+  "sidebar.chooseChat": "請在清單中選擇一個聊天。",
+  "sidebar.allServers": "所有伺服器",
   "sidebar.filter.button": "篩選聊天",
   "sidebar.filter.buttonActive": { other: "篩選聊天，已設定 {count} 項" },
   "sidebar.filter.allChats": "全部聊天",

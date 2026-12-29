@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "Neuer Agent oder Ordner",
   "sidebar.new.menuWithChannel": "Neuer Agent, Kanal oder Ordner",
   "sidebar.markAllRead": "Alle als gelesen markieren",
+  "sidebar.chooseChat": "Wähle einen Chat in der Liste.",
+  "sidebar.allServers": "Alle Server",
   "sidebar.filter.button": "Chats filtern",
   "sidebar.filter.buttonActive": { one: "Chats filtern, {count} gesetzt", other: "Chats filtern, {count} gesetzt" },
   "sidebar.filter.allChats": "Alle Chats",

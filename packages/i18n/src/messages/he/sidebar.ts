@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "סוכן או תיקייה חדשים",
   "sidebar.new.menuWithChannel": "סוכן, ערוץ או תיקייה חדשים",
   "sidebar.markAllRead": "סימון הכול כנקרא",
+  "sidebar.chooseChat": "יש לבחור צ'אט ברשימה.",
+  "sidebar.allServers": "כל השרתים",
   "sidebar.filter.button": "סינון צ'אטים",
   "sidebar.filter.buttonActive": {
     one: "סינון צ'אטים, {count} פעיל",

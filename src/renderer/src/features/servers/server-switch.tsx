@@ -1,6 +1,7 @@
 import type { DynamicIslandAction } from "@openbot/contracts/ipc";
 import { createSignal } from "solid-js";
 import { createSimpleContext } from "../../simple-context";
+import { createCrossServerInbox } from "../sidebar/cross-server-inbox";
 import { createServerOpenTiming } from "./server-open-timing";
 
 type ServerScopedIslandAction = Extract<DynamicIslandAction, { serverId: string }>;
@@ -27,6 +28,7 @@ const ServerSwitch = createSimpleContext({
     const [workspaceReady, setWorkspaceReady] = createSignal(false);
     const serverOpenTiming = createServerOpenTiming();
     return {
+      inbox: createCrossServerInbox(),
       browserVisibilitySuspended,
       setBrowserVisibilitySuspended,
       pendingAgentSelection,

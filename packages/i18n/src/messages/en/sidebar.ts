@@ -14,6 +14,8 @@ export const messages = defineMessages("sidebar", {
   "sidebar.new.menu": "New agent or folder",
   "sidebar.new.menuWithChannel": "New agent, channel or folder",
   "sidebar.markAllRead": "Mark all as read",
+  "sidebar.chooseChat": "Choose a chat in the list.",
+  "sidebar.allServers": "All servers",
   "sidebar.filter.button": "Filter chats",
   "sidebar.filter.buttonActive": { one: "Filter chats, {count} set", other: "Filter chats, {count} set" },
   "sidebar.filter.allChats": "All chats",

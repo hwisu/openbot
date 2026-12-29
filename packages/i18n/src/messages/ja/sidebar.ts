@@ -15,6 +15,8 @@ export const messages = {
   "sidebar.new.menu": "新しいエージェントまたはフォルダー",
   "sidebar.new.menuWithChannel": "新しいエージェント、チャンネルまたはフォルダー",
   "sidebar.markAllRead": "すべて既読にする",
+  "sidebar.chooseChat": "リストからチャットを選んでください。",
+  "sidebar.allServers": "すべてのサーバー",
   "sidebar.filter.button": "チャットを絞り込む",
   "sidebar.filter.buttonActive": { other: "チャットを絞り込む、{count} 件設定中" },
   "sidebar.filter.allChats": "すべてのチャット",

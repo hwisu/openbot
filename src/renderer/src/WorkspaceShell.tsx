@@ -56,7 +56,6 @@ import { useServerSwitch } from "./features/servers/server-switch";
 import { followsServerUpdate, ServerUpdateDialogHost, serverUpdateBadge } from "./features/servers/server-update-flow";
 import { useServers } from "./features/servers/servers-context";
 import { serversPort } from "./features/servers/servers-port";
-import { WorkspaceServerRail } from "./features/servers/WorkspaceServerRail";
 import { createKeepAwakeOffer } from "./features/settings/keep-awake-offer";
 import { useSettings } from "./features/settings/settings-context";
 import { createOpenAnswerDrafts } from "./features/sidebar/open-requests";
@@ -120,8 +119,15 @@ export function WorkspaceShell(props: {
   const { remoteDesktopWorkspaceVisible } = useRemoteDesktop();
   const agentDockPlacement = useAgentDockPlacement();
   const windowAgentDock = () => agentDockPlacement() === "window" && activeServer() !== undefined;
-  const { agentSetupOpen, serverOnboardingOpen, activeAgent, agentList, agentListSettled, openAgentSetup } =
-    useAgents();
+  const {
+    agentSetupOpen,
+    serverOnboardingOpen,
+    chatDismissed,
+    activeAgent,
+    agentList,
+    agentListSettled,
+    openAgentSetup,
+  } = useAgents();
   const { conversations, retryConversation } = useConversation();
   const activeConversation = () => conversations[activeAgent()?.id ?? ""];
   const conversationMissing = () => {
@@ -589,7 +595,6 @@ export function WorkspaceShell(props: {
           topRowControls={topRowControls()}
           left={
             <Show when={!secondaryWindow}>
-              <WorkspaceServerRail />
               <Show when={!fullScreenServer() && !noServers()}>
                 <WorkspaceSidebar
                   peopleEnabled={activePeopleEnabled()}
@@ -630,7 +635,12 @@ export function WorkspaceShell(props: {
           <Show when={activePeopleEnabled() && middlePane() === "direct" && activeDirectMember()?.id} keyed>
             <Show when={activeDirectMember()}>{(member) => <WorkspaceDirectConversation member={member()} />}</Show>
           </Show>
-          <Show when={agentChatOpen() && !chatHeld()}>
+          <Show when={agentChatOpen() && chatDismissed() && !serverOnboardingOpen()}>
+            <div class="conversation-panel inbox-no-chat" role="status">
+              <span>{t("sidebar.chooseChat")}</span>
+            </div>
+          </Show>
+          <Show when={agentChatOpen() && !chatDismissed() && !chatHeld()}>
             <WorkspaceConversation account={props.account} />
           </Show>
           <Show when={middlePane() === "channel"}>

@@ -28,6 +28,7 @@
 @import "@openbot/ui/features/agents/first-agent-setup.css";
 @import "@openbot/ui/features/agents/avatar-editor.css";
 @import "./styles/app-shell.css";
+@import "./features/sidebar/cross-server.css";
 @import "@xterm/xterm/css/xterm.css";
 @import "./features/terminal/terminal.css";
 @import "@openbot/ui/features/sidebar/sidebar-working-badge.css";

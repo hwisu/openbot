@@ -102,6 +102,7 @@ const ServerSelection = createSimpleContext({
       serverId: string,
       trackSelection = true,
       recoverAuthoritativeServer = true,
+      source: "rail" | "inbox" = "rail",
     ): Promise<boolean> {
       if (agentSetupOpen() && creatingAgent()) return false;
       if (secondaryWindow) return false;
@@ -128,7 +129,7 @@ const ServerSelection = createSimpleContext({
           const opened = (next: ServerSummary[]) =>
             selectionIsCurrent() && next.some((server) => server.active && server.id === serverId);
           nextServers =
-            switchingServers && workspaceOpened()
+            switchingServers && source !== "inbox" && workspaceOpened()
               ? await sweepToServer(selectIfCurrent, opened, () => workspaceReady() && activeServerIs(serverId))
               : await select();
           if (!selectionIsCurrent()) return false;

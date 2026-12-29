@@ -56,6 +56,9 @@ export interface SidebarProps {
   chatHistory?: SidebarChatHistory | undefined;
   serverUpdate?: { version: string; running: boolean; onOpen: () => void } | undefined;
   topbarDetail?: JSX.Element | undefined;
+  scopeSwitch?: JSX.Element | undefined;
+  chatList?: (() => JSX.Element) | undefined;
+  searchField?: (() => JSX.Element) | undefined;
   agents: AgentProfile[];
   activeAgentId: string;
   showPeople?: boolean | undefined;

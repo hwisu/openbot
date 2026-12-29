@@ -17,9 +17,17 @@ export function Sidebar(props: SidebarProps) {
 
         <SidebarSearch />
 
-        <SidebarTabs>
-          <SidebarNav />
-        </SidebarTabs>
+        <Show when={!props.compact}>{props.scopeSwitch}</Show>
+        <Show
+          when={!props.compact && props.chatList}
+          fallback={
+            <SidebarTabs>
+              <SidebarNav />
+            </SidebarTabs>
+          }
+        >
+          {(list) => list()()}
+        </Show>
 
         <Show when={!props.compact}>{props.footer}</Show>
 

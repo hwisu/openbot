@@ -13,8 +13,15 @@ import { findModelOption, providerAccountName } from "@openbot/ui/components/pro
 import { ConversationHeader as SharedConversationHeader } from "@openbot/ui/features/conversation/ConversationHeader";
 import { ThreadHeader } from "@openbot/ui/features/conversation/threads/ThreadHeader";
 import { DRAFT_THREAD_ID, MAIN_THREAD_ID } from "@openbot/ui/features/conversation/threads/thread-types";
+import { ServerMark } from "@openbot/ui/features/servers/ServerRail";
 import { Show } from "solid-js";
 import { actionToast } from "../../action-toast";
+import { useLayout } from "../../layout";
+import { useAgents } from "../agents/agents-context";
+import { useChannels } from "../channels/channels-context";
+import { cancelChatLinkRequest } from "../chat-links/chat-link-requests";
+import { useServerSwitch } from "../servers/server-switch";
+import { useServers } from "../servers/servers-context";
 import { useConversationViewScope } from "./conversation-scope";
 import { createThreadModelPicker } from "./thread-model-picker";
 
@@ -28,6 +35,20 @@ interface BadgeRuntime {
 }
 
 import { useText } from "@openbot/ui/text";
+
+function ChatServerBadge() {
+  const { activeServer, servers } = useServers();
+  return (
+    <Show when={servers().filter((server) => !server.hidden).length > 1 && activeServer()}>
+      {(server) => (
+        <span class="chat-server-badge no-drag" role="img" title={server().name} aria-label={server().name}>
+          <ServerMark server={server()} class="inbox-mark" />
+          <span dir="auto">{server().name}</span>
+        </span>
+      )}
+    </Show>
+  );
+}
 
 export function ConversationHeader() {
   const { t } = useText();
@@ -53,12 +74,26 @@ export function ConversationHeader() {
     moveThreadToPanel,
     startNewThread,
   } = useConversationViewScope();
+  const { inbox } = useServerSwitch();
+  const { dismissAgentChat } = useAgents();
+  const channels = useChannels();
+  const layout = useLayout();
+  const closeTab = () => {
+    if (!inbox.available()) return;
+    cancelChatLinkRequest();
+    dismissAgentChat();
+    channels.close();
+    layout.expandSidebar();
+    if (layout.narrowWindow()) layout.setNarrowPane("workspace");
+  };
+  const closeCurrent = () => (inbox.available() && (props.agent || channel) && mainShown() ? closeTab : undefined);
   const runningThreads = () => props.threads?.running ?? 0;
   const openMainChat = () => {
     const header = props.threads?.header;
     return header && !mainShown() ? () => header.onOpen(MAIN_THREAD_ID) : undefined;
   };
-  const mainShown = () => (channel ? props.threads?.header.activeId === MAIN_THREAD_ID : !sideThreadOpen());
+  const mainShown = () =>
+    channel ? !props.threads || props.threads.header.activeId === MAIN_THREAD_ID : !sideThreadOpen();
   const titleSelected = () => (props.threads ? mainShown() : undefined);
   const viewTaskId = () => (sideThreadOpen() ? (props.threads?.open?.id ?? DRAFT_THREAD_ID) : undefined);
   let pinOpens = 0;
@@ -186,6 +221,8 @@ export function ConversationHeader() {
   const shownForeignProvider = () => (props.agent && !ownModel() ? foreignProvider(props.agent.provider) : undefined);
   return (
     <SharedConversationHeader
+      onCloseChat={closeCurrent()}
+      serverBadge={props.agent || channel ? <ChatServerBadge /> : undefined}
       agent={props.agent}
       title={
         channel ? (

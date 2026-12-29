@@ -97,7 +97,7 @@ export function AppProviders(props: ParentProps<AppProps>): JSX.Element {
           <SetupProvider>
             <WhatsNewProvider>
               <SettingsProvider>
-                <LayoutProvider>
+                <LayoutProvider dockServers>
                   <UpdatesProvider>
                     <CustomProvidersProvider>
                       <ServersProvider>

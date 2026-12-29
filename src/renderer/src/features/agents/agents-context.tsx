@@ -62,6 +62,7 @@ const Agents = createSimpleContext({
     const scopeIsCurrent = createScopeGuard();
     const chatWindowAgentId = usePlatform().chatWindow?.agentId;
     let savedAgentId = chatWindowAgentId ?? readAgentSelection(AGENT_SELECTION_STORAGE_KEY)[selectionServerId] ?? "";
+    const [chatDismissed, setChatDismissed] = createSignal(false);
     const [activeAgentId, updateActiveAgentId] = createSignal("");
     const [agentChatOpenRevision, setAgentChatOpenRevision] = createSignal(0);
     const [agentSetupOpen, setAgentSetupOpen] = createSignal(false);
@@ -162,7 +163,7 @@ const Agents = createSimpleContext({
     }
 
     const activeAgent = createMemo(() => {
-      if (activeDirectMember()) return undefined;
+      if (chatDismissed() || activeDirectMember()) return undefined;
       const agentId = activeAgentId() || savedAgentId;
       return agentList().find((agent) => agent.id === agentId) ?? agentList()[0];
     });
@@ -182,6 +183,7 @@ const Agents = createSimpleContext({
     }
 
     function setExplicitlyOpenedAgentChatId(agentId: string | null): void {
+      if (agentId) setChatDismissed(false);
       openedAgentChatId = agentId;
     }
 
@@ -370,6 +372,11 @@ const Agents = createSimpleContext({
       modelOptions,
       setModelOptions,
       activeAgentId,
+      chatDismissed,
+      dismissAgentChat() {
+        setExplicitlyOpenedAgentChatId(null);
+        setChatDismissed(true);
+      },
       setActiveAgentId,
       activeAgent,
       agentChatOpenRevision,

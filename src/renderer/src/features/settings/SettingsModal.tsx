@@ -60,6 +60,7 @@ import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { useI18n } from "../../i18n-context";
 import { ComputerUseSetup } from "../computer-use/ComputerUseSetup";
 import { DefaultServerRecovery } from "../servers/DefaultServerRecovery";
+import { CROSS_VERSION } from "../sidebar/cross-version";
 import type { CodexLiveAccess } from "../speech/codex-live-access";
 import type { LiveVoiceAccountChoice } from "./LiveVoiceAccountRow";
 import { licenseContactUs, trackLicenseEvent } from "./license-analytics";
@@ -174,7 +175,11 @@ export function SettingsModal(props: SettingsModalProps) {
     if (server) return i18n.t("server.local.pairingHost", { name: server.name });
     return props.servers ? i18n.t("server.local.pairingUnavailable") : undefined;
   };
-  const updates = createSettingsUpdatesStore(props);
+  const upstreamUpdates = createSettingsUpdatesStore(props);
+  const updates = {
+    ...upstreamUpdates,
+    installedVersion: () => `${CROSS_VERSION} (OpenBot ${upstreamUpdates.installedVersion()})`,
+  };
   const billing = createBillingStore(
     () => props.billingApi,
     () => props.open && activeTab() === "billing",
