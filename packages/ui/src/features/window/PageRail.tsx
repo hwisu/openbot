@@ -358,10 +358,21 @@ function RailMoreMenu(props: {
   const { t } = useText();
   let trigger: HTMLElement | undefined;
   let anchor: DOMRect | undefined;
+  let selectionStarted = false;
   const changeOpen = (next: boolean) => {
+    if (next) {
+      selectionStarted = false;
+      trigger?.focus({ preventScroll: true });
+    }
     anchor = next ? trigger?.getBoundingClientRect() : undefined;
     props.onOpenChange(next);
   };
+  function selectFromClick(page: RailPage) {
+    if (selectionStarted || !props.open || !trigger) return;
+    selectionStarted = true;
+    changeOpen(false);
+    page.open(trigger);
+  }
   const pinned = (page: PageRailPinnablePage) => props.pinned.includes(page);
   const currentInMenu = () => props.pages.some((page) => page.id === props.current && !props.shown.includes(page.id));
   const hiddenNotice = () =>
@@ -369,6 +380,7 @@ function RailMoreMenu(props: {
   const label = () => [t("app.rail.more"), hiddenNotice()?.notice].filter(Boolean).join(" · ");
   return (
     <DropdownMenu.Root
+      open={props.open}
       placement="right-start"
       gutter={10}
       onOpenChange={changeOpen}
@@ -397,6 +409,10 @@ function RailMoreMenu(props: {
                 <DropdownMenu.Item
                   onPointerEnter={() => page().preload?.()}
                   onFocus={() => page().preload?.()}
+                  onSelect={() => {
+                    selectionStarted = true;
+                  }}
+                  onClick={() => selectFromClick(page())}
                   onSelectAfterClose={() => trigger && page().open(trigger)}
                 >
                   <RailIcon name={page().id} class="agent-context-icon size-4" />
