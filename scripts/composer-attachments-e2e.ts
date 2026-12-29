@@ -153,6 +153,26 @@ await checkWorktreeApp("composer-attachments-e2e", { results }, async (page, out
   }
 
   const source = await freshDraft("Chief");
+  const dropImage = async () => {
+    await source.drop({ files: { name: "image.png", mimeType: "image/png", buffer: Buffer.from(png) } });
+    await page.getByRole("button", { name: "Remove image.png", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Send message", exact: true, disabled: false }).waitFor();
+  };
+  await source.blur();
+  await dropImage();
+  assert.equal(await source.evaluate((editor) => editor.ownerDocument.activeElement === editor), true);
+  await removeImages(source);
+  results.push("Dropping an image focuses the message box without an extra click.");
+
+  await source.fill("ab");
+  await caretAtEnd(source);
+  await source.press("ArrowLeft");
+  await dropImage();
+  await page.keyboard.type("x");
+  assert.equal(await layout(source), "axb");
+  await removeImages(source);
+  results.push("Dropping an image while typing keeps the insertion point in the draft.");
+
   const draft = "Before  after";
   await source.fill(draft);
   const textCopy = await copy(source);

@@ -134,6 +134,9 @@ export function ConversationView(props: ConversationProps) {
           const { files, folderNames } = splitDroppedItems(event.dataTransfer);
           if (folderNames.length > 0)
             actionToast.warning(t("composer.error.folderNotAttached", { name: folderNames.join(", ") }));
+          const focused = event.currentTarget.ownerDocument.activeElement;
+          const editing = focused?.matches(".composer-editor-surface") && !focused.closest(".side-thread-panel");
+          if (files.length > 0 && !props.globalOverlayOpen && !editing) focusComposer();
           if (props.runtime?.importFiles) void props.runtime.importFiles(files);
         }}
       >
